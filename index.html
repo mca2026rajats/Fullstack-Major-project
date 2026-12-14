@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ClosureKit railway fare calculator using JavaScript closures">
+  <title>ClosureKit | Smart Railway Fare Calculator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#fare" aria-label="ClosureKit home">
+      <span class="brand-mark">CK</span>
+      <span><strong>ClosureKit</strong><small>Smart Railway Fare Calculator</small></span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="#fare">Fare Calculator</a>
+      <a href="#booking">Booking Protection</a>
+      <a href="#performance">Performance</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="fare">
+      <div>
+        <p class="eyebrow">PLAN YOUR JOURNEY</p>
+        <h1>Calculate smarter.<br><span>Travel better.</span></h1>
+      </div>
+      <div class="hero-stat">
+        <span>5</span>
+        <small>Popular routes</small>
+      </div>
+    </section>
+
+    <div class="dashboard-grid">
+      <section class="card fare-card" aria-labelledby="fare-title">
+        <div class="card-heading">
+          <div>
+            <p class="eyebrow">JOURNEY DETAILS</p>
+            <h2 id="fare-title">Fare Calculator</h2>
+          </div>
+          <span class="live-pill"><i></i> Live</span>
+        </div>
+
+        <form id="fare-form">
+          <div class="form-row">
+            <label>From station
+              <select id="from-station" required>
+                <option value="">Select station</option>
+              </select>
+            </label>
+            <button class="swap-button" id="swap-stations" type="button" aria-label="Swap stations" title="Swap stations">⇄</button>
+            <label>To station
+              <select id="to-station" required>
+                <option value="">Select station</option>
+              </select>
+            </label>
+          </div>
+          <label>Travel class
+            <select id="travel-class" required>
+              <option value="">Select class</option>
+              <option>Sleeper</option>
+              <option>AC 3 Tier</option>
+              <option>AC 2 Tier</option>
+              <option>AC First Class</option>
+            </select>
+          </label>
+          <button class="primary-button" id="calculate-button" type="submit">
+            <span class="button-label">Calculate Fare</span>
+            <span class="spinner" aria-hidden="true"></span>
+          </button>
+        </form>
+
+        <div class="fare-result" id="fare-result" aria-live="polite">
+          <div>
+            <p>Estimated fare</p>
+            <strong id="fare-price">₹ —</strong>
+          </div>
+          <span class="cache-badge" id="cache-status">Waiting</span>
+        </div>
+      </section>
+
+      <aside class="card booking-card" id="booking" aria-labelledby="booking-title">
+        <div class="card-heading">
+          <div>
+            <p class="eyebrow">BOOKING PROTECTION</p>
+            <h2 id="booking-title">Reserve Your Ticket</h2>
+          </div>
+        </div>
+        <form id="booking-form">
+          <label>Passenger name
+            <input id="passenger-name" type="text" placeholder="Enter full name" required maxlength="60">
+          </label>
+          <div class="booking-summary">
+            <div><span>Route</span><strong id="booking-route">Select stations</strong></div>
+            <div><span>Class</span><strong id="booking-class">Select class</strong></div>
+          </div>
+          <button class="primary-button" type="submit">Book Ticket</button>
+          <button class="secondary-button" id="rate-demo-button" type="button">Run Rapid-Request Demo</button>
+        </form>
+        <div class="booking-status" id="booking-status" aria-live="polite">
+          <span class="status-dot"></span>
+          <p>Ready for booking</p>
+        </div>
+      </aside>
+    </div>
+
+    <section class="card performance-card" id="performance">
+      <div class="card-heading">
+        <div>
+          <p class="eyebrow">LIVE METRICS</p>
+          <h2>Performance Dashboard</h2>
+        </div>
+        <button class="secondary-button" id="run-tests">Run All Tests</button>
+      </div>
+
+      <div class="stats-grid">
+        <article><span>Total fare requests</span><strong id="total-requests">0</strong></article>
+        <article><span>Actual calculations</span><strong id="actual-calculations">0</strong></article>
+        <article><span>Cache hits</span><strong id="cache-hits">0</strong></article>
+        <article><span>Time without memoize</span><strong id="time-without">—</strong></article>
+        <article><span>Time with memoize</span><strong id="time-with">—</strong></article>
+        <article><span>Time saved</span><strong id="time-saved">—</strong></article>
+        <article><span>Booking executions</span><strong id="booking-count">0</strong></article>
+        <article><span>Rate accepted / blocked</span><strong id="rate-count">0 / 0</strong></article>
+      </div>
+
+      <div class="test-output">
+        <div class="test-summary" id="test-summary">
+          <span>Tests have not been run</span>
+        </div>
+        <pre id="test-results">Detailed test results will appear here.</pre>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/helpers.js"></script>
+  <script src="js/fareCalculator.js"></script>
+  <script src="js/booking.js"></script>
+  <script src="js/rateLimiter.js"></script>
+  <script src="js/tests.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
