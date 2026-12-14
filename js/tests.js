@@ -1,93 +1,36 @@
-(() => {
-  "use strict";
-  const { once, memoize, rateLimit } = window.ClosureKit.helpers;
+(()=>{
+"use strict";
+const {once,memoize,rateLimit}=window.ClosureKit.helpers;
+async function runAllTests(){
+  const results=[];
+  const test=(name,fn)=>{try{results.push({name,passed:Boolean(fn())})}catch(e){results.push({name,passed:false})}};
+  let n=0;const o=once(v=>{n++;return"first:"+v});
+  test("once: first call executes",()=>o("A")==="first:A"&&n===1);
+  test("once: second call does not execute",()=>o("B")==="first:A"&&n===1);
+  test("once: later calls return first result",()=>o("C")==="first:A");
+  let u=0;const uo=once(()=>{u++;});
+  test("once: undefined result works",()=>{uo();uo();return u===1&&uo()===undefined});
+  test("once: wrapped functions are independent",()=>{let a=0,b=0;const x=once(()=>++a),y=once(()=>++b);return x()==1&&y()==1&&x()==1&&y()==1&&a===1&&b===1});
 
-  async function runAllTests() {
-    const results = [];
+  let mc=0;const m=memoize((a,b)=>{mc++;return a+b});
+  test("memoize: first call calculates",()=>m(2,3)==5&&mc===1);
+  test("memoize: repeated call uses cache",()=>m(2,3)==5&&mc===1);
+  test("memoize: different arguments calculate",()=>m(2,4)==6&&mc===2);
+  test("memoize: multiple arguments work",()=>m(10,5)==15&&mc===3);
+  let ac=0;const amb=memoize((a,b)=>{ac++;return a+b});
+  test("memoize: ambiguous keys are distinct",()=>amb("A,B","C")!==amb("A","B,C")&&ac===2);
+  let tc=0;const typed=memoize(v=>{tc++;return typeof v});
+  test("memoize: data types are distinct",()=>typed(1)==="number"&&typed("1")==="string"&&typed(true)==="boolean"&&tc===3);
+  test("memoize: caches are independent",()=>{let x=0,y=0;const a=memoize(n=>{x++;return n*2}),b=memoize(n=>{y++;return n*3});a(2);a(2);b(2);b(2);return x===1&&y===1});
 
-    function test(name, assertion) {
-      try {
-        const passed = assertion();
-        results.push({ name, passed: Boolean(passed), detail: passed ? "PASS" : "FAIL" });
-      } catch (error) {
-        results.push({ name, passed: false, detail: `FAIL: ${error.message}` });
-      }
-    }
-
-    // once() tests
-    let onceCount = 0;
-    const onceWrapped = once(function (value) { onceCount += 1; return `first:${value}`; });
-    test("once: first call executes the original function", () => onceWrapped("A") === "first:A" && onceCount === 1);
-    test("once: second call does not execute it again", () => onceWrapped("B") === "first:A" && onceCount === 1);
-    test("once: subsequent calls return the stored first result", () => onceWrapped("C") === "first:A");
-    let undefinedRuns = 0;
-    const undefinedOnce = once(() => { undefinedRuns += 1; });
-    test("once: functions returning undefined work correctly", () => {
-      undefinedOnce(); undefinedOnce(); undefinedOnce();
-      return undefinedRuns === 1 && undefinedOnce() === undefined;
-    });
-    test("once: different wrapped functions maintain independent states", () => {
-      let a = 0, b = 0;
-      const first = once(() => ++a);
-      const second = once(() => ++b);
-      return first() === 1 && first() === 1 && second() === 1 && second() === 1 && a === 1 && b === 1;
-    });
-
-    // memoize() tests
-    let memoCalls = 0;
-    const add = memoize((a, b) => { memoCalls += 1; return a + b; });
-    test("memoize: first call calculates the result", () => add(2, 3) === 5 && memoCalls === 1);
-    test("memoize: repeated call uses the cache", () => add(2, 3) === 5 && memoCalls === 1);
-    test("memoize: different arguments calculate separately", () => add(2, 4) === 6 && memoCalls === 2);
-    test("memoize: multiple arguments work correctly", () => add(10, 5) === 15 && memoCalls === 3);
-    let ambiguousCalls = 0;
-    const ambiguous = memoize((a, b) => { ambiguousCalls += 1; return `${a}|${b}`; });
-    test("memoize: ambiguous comma combinations are distinguished", () =>
-      ambiguous("A,B", "C") !== ambiguous("A", "B,C") && ambiguousCalls === 2
-    );
-    let typeCalls = 0;
-    const typed = memoize(value => { typeCalls += 1; return typeof value; });
-    test("memoize: different data types are handled appropriately", () =>
-      typed(1) === "number" && typed("1") === "string" && typed(true) === "boolean" && typeCalls === 3
-    );
-    test("memoize: different memoized functions maintain independent caches", () => {
-      let xCalls = 0, yCalls = 0;
-      const x = memoize(n => { xCalls += 1; return n * 2; });
-      const y = memoize(n => { yCalls += 1; return n * 3; });
-      x(2); x(2); y(2); y(2);
-      return xCalls === 1 && yCalls === 1;
-    });
-
-    // rateLimit() tests
-    let rateCount = 0;
-    const limited = rateLimit((value) => { rateCount += 1; return value * 2; }, 100);
-    test("rateLimit: first call is accepted", () => {
-      const response = limited(3);
-      return response.accepted && response.result === 6 && rateCount === 1;
-    });
-    test("rateLimit: immediate repeated calls are blocked", () => {
-      const response = limited(4);
-      return !response.accepted && rateCount === 1;
-    });
-    await new Promise(resolve => setTimeout(resolve, 120));
-    test("rateLimit: calls after the interval are accepted", () => {
-      const response = limited(5);
-      return response.accepted && response.result === 10 && rateCount === 2;
-    });
-    test("rateLimit: independent wrapped functions maintain separate timing states", () => {
-      let a = 0, b = 0;
-      const first = rateLimit(() => ++a, 100);
-      const second = rateLimit(() => ++b, 100);
-      return first().accepted && first().accepted === false && second().accepted && a === 1 && b === 1;
-    });
-    test("rateLimit: arguments are passed correctly", () => {
-      const argumentLimit = rateLimit((a, b) => a + b, 100);
-      const response = argumentLimit(7, 8);
-      return response.accepted && response.result === 15;
-    });
-
-    return results;
-  }
-
-  window.ClosureKit.tests = { runAllTests };
+  let rc=0;const r=rateLimit(v=>{rc++;return v*2},100);
+  test("rateLimit: first call accepted",()=>{const p=r(3);return p.accepted&&p.result===6&&rc===1});
+  test("rateLimit: immediate call blocked",()=>!r(4).accepted&&rc===1);
+  await new Promise(resolve=>setTimeout(resolve,120));
+  test("rateLimit: interval call accepted",()=>{const p=r(5);return p.accepted&&p.result===10&&rc===2});
+  test("rateLimit: timing states are independent",()=>{let a=0,b=0;const x=rateLimit(()=>++a,100),y=rateLimit(()=>++b,100);return x().accepted&&y().accepted&&!x().accepted&&a===1&&b===1});
+  test("rateLimit: arguments are passed",()=>{const x=rateLimit((a,b)=>a+b,100);const p=x(7,8);return p.accepted&&p.result===15});
+  return results;
+}
+window.ClosureKit.tests={runAllTests};
 })();
