@@ -1,5 +1,11 @@
 # Case Study No. 65 – CLOSUREKIT – REUSABLE once, memoize AND rateLimit HELPERS FOR A TICKET-PRICE PAGE
 
+## Student Details
+
+- **Name:** Rajat Sonar
+- **SRN:** 150097926049
+- **Subject:** Fullstack Development
+
 ## Project Introduction
 
 ClosureKit is a responsive railway ticket-price dashboard built with HTML5, CSS3, and vanilla JavaScript. It demonstrates closures and higher-order functions through reusable `once()`, `memoize()`, and `rateLimit()` helpers.
