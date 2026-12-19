@@ -6,6 +6,10 @@
 - **SRN:** 150097926049
 - **Subject:** Fullstack Development
 
+## Live Demo
+
+[Open ClosureKit](https://rajat-fullstack-majorproject.vercel.app/)
+
 ## Project Introduction
 
 ClosureKit is a responsive railway ticket-price dashboard built with HTML5, CSS3, and vanilla JavaScript. It demonstrates closures and higher-order functions through reusable `once()`, `memoize()`, and `rateLimit()` helpers.
